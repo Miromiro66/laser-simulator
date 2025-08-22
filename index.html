@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symulator Odbicia Lasera w Figurze Geometrycznej</title>
+    <link rel="manifest" href="manifest.json"> <!-- Dodano link do manifestu PWA -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow-y: auto; 
+            padding-top: 20px; 
+            padding-bottom: 20px;
+        }
+        canvas {
+            background-color: #000;
+            border: 2px solid #555;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+            display: block;
+            margin-bottom: 20px; 
+        }
+        .controls {
+            background-color: #333;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px; 
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        label {
+            font-size: 1.1em;
+        }
+        input[type="number"] {
+            width: 100px; 
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            background: #222;
+            color: #e0e0e0;
+            font-size: 1em;
+            text-align: center;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="range"] { /* Styl dla suwaka */
+            width: 250px;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 5px;
+            background: #555;
+            outline: none;
+            opacity: 0.7;
+            -webkit-transition: .2s;
+            transition: opacity .2s;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff0000;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.8);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff0000;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.8);
+        }
+        #angle-display {
+            background-color: #222;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ff0000;
+            min-width: 80px;
+            text-align: center;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+        button {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(255, 0, 0, 0.4);
+        }
+        button:hover {
+            background-color: #cc0000;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 5px rgba(255, 0, 0, 0.4);
+        }
+        select {
+            background-color: #222;
+            color: #e0e0e0;
+            border: 1px solid #555;
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-size: 1em;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292%22%20height%3D%22292%22%3E%3Cpath%20fill%3D%22%23e0e0e0%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13.2-6.4H18.2c-7.9%200-14.7%204.4-18%2010.7-3.3%206.3-2.8%2014.2%201.2%2019.4l137%20137c4.7%204.7%2012.3%204.7%2017%200l137-137c4.3-5.3%204.8-13%201.3-19.4z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 10px top 50%;
+            background-size: 12px auto;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+    <h1 class="text-3xl sm:text-4xl font-bold mb-6 text-red-500">Symulator Odbicia Lasera w Figurze Geometrycznej</h1>
+
+    <div class="controls rounded-lg shadow-lg">
+        <div class="input-group">
+            <label for="shape-select" class="text-lg">Wybierz Figurę:</label>
+            <select id="shape-select" class="rounded-md">
+                <option value="3">Trójkąt</option>
+                <option value="4">Kwadrat</option>
+                <option value="5">Pięciokąt</option>
+                <option value="6" selected>Sześciokąt</option>
+                <option value="8">Ośmiokąt</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="angle-input" class="text-lg">Kąt Początkowy Lasera (0-360°):</label>
+            <input type="number" id="angle-input" min="0" max="360" value="0" step="0.1">
+            <input type="range" id="angle-slider" min="0" max="360" value="0" step="0.1">
+            <span id="angle-display" class="rounded-md">0.0°</span>
+        </div>
+        <div class="button-group">
+            <button id="start-button">Start Symulacji</button>
+            <button id="stop-button">Stop Symulacji</button>
+            <button id="reset-button">Reset</button>
+        </div>
+        <p class="text-sm text-gray-400">Użyj pola tekstowego lub suwaka, aby ustawić początkowy kąt lasera.</p>
+    </div>
+
+    <canvas id="laserCanvas"></canvas>
+
+    <script>
+        // Get references to DOM elements
+        const canvas = document.getElementById('laserCanvas');
+        const ctx = canvas.getContext('2d');
+        const angleInput = document.getElementById('angle-input');
+        const angleSlider = document.getElementById('angle-slider'); 
+        const angleDisplay = document.getElementById('angle-display');
+        const startButton = document.getElementById('start-button');
+        const stopButton = document.getElementById('stop-button');
+        const resetButton = document.getElementById('reset-button');
+        const shapeSelect = document.getElementById('shape-select');
+
+        // Canvas settings
+        let canvasWidth = Math.min(window.innerWidth * 0.9, 600);
+        let canvasHeight; // Will be set dynamically
+
+        canvas.width = canvasWidth;
+
+        // Shape parameters
+        let polygonNumSides = parseInt(shapeSelect.value); // Current number of sides
+        const maxShapeRadius = canvasWidth / 2.5; // Max radius for the inscribed polygon
+        let centerX = canvasWidth / 2;
+        let centerY; // Will be set dynamically
+        let currentShapeVertices = []; // Stores vertices of the current polygon
+
+        // Laser parameters
+        let laserX;
+        let laserY;
+        let laserAngleRad; // Laser angle in radians
+        let laserSpeed = 5; // Laser speed (pixels per frame)
+        let animationFrameId;
+        let isSimulating = false;
+        let currentLaserPath = []; // Stores laser path points
+        let laserColor = 'red';
+        let laserMaxReflections = 500; // Max reflections to prevent infinite loop
+        let currentReflectionCount = 0;
+
+        /**
+         * Dynamically adjusts canvas height based on the selected polygon to maintain aspect ratio.
+         */
+        function adjustCanvasHeightForShape() {
+            canvasHeight = maxShapeRadius * 2.2; 
+            canvas.height = canvasHeight;
+            centerY = canvasHeight / 2; 
+            console.log(`Canvas resized to: ${canvasWidth}x${canvasHeight}. Center: (${centerX}, ${centerY})`);
+        }
+
+        /**
+         * Function to update canvas size and redraw the current shape.
+         */
+        function resizeCanvas() {
+            canvasWidth = Math.min(window.innerWidth * 0.9, 600);
+            adjustCanvasHeightForShape(); 
+
+            canvas.width = canvasWidth;
+            centerX = canvasWidth / 2; 
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            drawCurrentShape();
+            
+            if (isSimulating) {
+                resetButton.click(); 
+            } else {
+                initializeLaser(); 
+                updateLaserAngle('input'); 
+                drawInitialPreview(); 
+            }
+        }
+
+        /**
+         * Calculates vertices for a regular polygon.
+         * @param {number} sides - Number of sides of the polygon.
+         * @param {number} radius - Radius of the circumcircle.
+         * @param {number} centerX - X coordinate of the center.
+         * @param {number} centerY - Y coordinate of the center.
+         * @returns {Array<{x: number, y: number}>} Array of vertex objects.
+         */
+        function calculatePolygonVertices(sides, radius, centerX, centerY) {
+            const vertices = [];
+            const angleStep = (2 * Math.PI) / sides;
+            let startAngleOffset = 0;
+
+            if (sides === 3) { 
+                startAngleOffset = -Math.PI / 2;
+            } else if (sides === 4) { 
+                 startAngleOffset = -Math.PI / 4;
+            } else { 
+                startAngleOffset = -Math.PI / 2 + angleStep / 2; 
+            }
+
+
+            for (let i = 0; i < sides; i++) {
+                const angle = startAngleOffset + i * angleStep;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                vertices.push({ x, y });
+            }
+            return vertices;
+        }
+
+        /**
+         * Draws the current polygon on the canvas.
+         */
+        function drawCurrentShape() {
+            currentShapeVertices = calculatePolygonVertices(polygonNumSides, maxShapeRadius, centerX, centerY);
+            console.log(`Drawing shape with ${polygonNumSides} sides. Vertices:`, currentShapeVertices);
+
+            ctx.beginPath();
+            ctx.moveTo(currentShapeVertices[0].x, currentShapeVertices[0].y);
+            for (let i = 1; i < currentShapeVertices.length; i++) {
+                ctx.lineTo(currentShapeVertices[i].x, currentShapeVertices[i].y);
+            }
+            ctx.closePath();
+            
+            ctx.fillStyle = 'rgba(0, 0, 255, 0.1)'; 
+            ctx.fill();
+
+            ctx.strokeStyle = '#00f'; 
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        /**
+         * Draws the entire accumulated laser path.
+         */
+        function drawLaserPath() {
+            if (currentLaserPath.length < 2) return;
+
+            ctx.strokeStyle = laserColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(currentLaserPath[0].x, currentLaserPath[0].y);
+            for (let i = 1; i < currentLaserPath.length; i++) {
+                ctx.lineTo(currentLaserPath[i].x, currentLaserPath[i].y);
+            }
+            ctx.stroke();
+        }
+
+        /**
+         * Draws a short laser segment indicating the current direction (preview mode).
+         */
+        function drawInitialPreview() {
+            if (laserAngleRad === undefined || isNaN(laserAngleRad)) return; 
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            drawCurrentShape(); 
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            
+            ctx.lineTo(centerX + Math.cos(laserAngleRad) * 50, centerY + Math.sin(laserAngleRad) * 50);
+            ctx.strokeStyle = laserColor;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        /**
+         * Initializes the laser position at the center of the shape.
+         */
+        function initializeLaser() {
+            laserX = centerX;
+            laserY = centerY;
+            currentLaserPath = [{ x: laserX, y: laserY }];
+            currentReflectionCount = 0;
+        }
+
+        /**
+         * Updates the laser angle based on the value from either input field or slider.
+         * @param {string} source - 'input' or 'slider' to prevent infinite loops.
+         */
+        function updateLaserAngle(source) {
+            let angleDegrees;
+            if (source === 'input') {
+                angleDegrees = parseFloat(angleInput.value);
+            } else if (source === 'slider') {
+                angleDegrees = parseFloat(angleSlider.value);
+            } else {
+                angleDegrees = parseFloat(angleInput.value); // Domyślnie z inputu
+            }
+
+            if (isNaN(angleDegrees)) {
+                angleDegrees = 0; 
+            }
+            angleDegrees = Math.max(0, Math.min(360, angleDegrees)); 
+            
+            if (source !== 'input') { // Update input if source is slider
+                angleInput.value = angleDegrees.toFixed(1);
+            }
+            if (source !== 'slider') { // Update slider if source is input
+                angleSlider.value = angleDegrees.toFixed(1);
+            }
+
+            laserAngleRad = angleDegrees * (Math.PI / 180);
+            angleDisplay.textContent = angleDegrees.toFixed(1) + '°';
+            console.log(`Laser angle updated to: ${angleDegrees}° (${laserAngleRad} rad) from ${source}`);
+        }
+
+        /**
+         * Laser animation function.
+         */
+        function animateLaser() {
+            if (!isSimulating || currentReflectionCount >= laserMaxReflections) {
+                stopButton.click(); 
+                return;
+            }
+
+            let newLaserX = laserX + Math.cos(laserAngleRad) * laserSpeed;
+            let newLaserY = laserY + Math.sin(laserAngleRad) * laserSpeed;
+
+            let hitWall = false;
+            let closestIntersection = null;
+            let closestEdgeIndex = -1;
+            let minDistanceSq = Infinity;
+
+            for (let i = 0; i < currentShapeVertices.length; i++) {
+                const p1 = currentShapeVertices[i];
+                const p2 = currentShapeVertices[(i + 1) % currentShapeVertices.length];
+
+                const intersection = getLineIntersection(laserX, laserY, newLaserX, newLaserY, p1.x, p1.y, p2.x, p2.y);
+
+                if (intersection) {
+                    const distSq = (intersection.x - laserX) * (intersection.x - laserX) + (intersection.y - laserY) * (intersection.y - laserY);
+                    if (distSq < minDistanceSq) {
+                        minDistanceSq = distSq;
+                        closestIntersection = intersection;
+                        closestEdgeIndex = i;
+                        hitWall = true;
+                    }
+                }
+            }
+
+            if (hitWall && closestIntersection) {
+                laserX = closestIntersection.x;
+                laserY = closestIntersection.y;
+                currentLaserPath.push({ x: laserX, y: laserY }); 
+
+                const p1 = currentShapeVertices[closestEdgeIndex];
+                const p2 = currentShapeVertices[(closestEdgeIndex + 1) % currentShapeVertices.length];
+
+                const edgeVectorX = p2.x - p1.x;
+                const edgeVectorY = p2.y - p1.y;
+
+                let normalX = -edgeVectorY;
+                let normalY = edgeVectorX;
+
+                const vectorFromIntersectionToCenterRefX = centerX - closestIntersection.x;
+                const vectorFromIntersectionToCenterRefY = centerY - closestIntersection.y;
+                const dotProductNormalToCenter = normalX * vectorFromIntersectionToCenterRefX + normalY * vectorFromIntersectionToCenterRefY;
+
+                if (dotProductNormalToCenter < 0) { 
+                    normalX = edgeVectorY;
+                    normalY = -edgeVectorX;
+                }
+
+                const incidentVectorX = Math.cos(laserAngleRad);
+                const incidentVectorY = Math.sin(laserAngleRad);
+
+                const normalLength = Math.sqrt(normalX * normalX + normalY * normalY);
+                const nx = normalX / normalLength;
+                const ny = normalY / normalLength;
+
+                const dotProduct = incidentVectorX * nx + incidentVectorY * ny;
+
+                const reflectedVectorX = incidentVectorX - 2 * dotProduct * nx;
+                const reflectedVectorY = incidentVectorY - 2 * dotProduct * ny;
+
+                laserAngleRad = Math.atan2(reflectedVectorY, reflectedVectorX);
+                currentReflectionCount++; 
+
+                laserX += Math.cos(laserAngleRad) * 0.1; 
+                laserY += Math.sin(laserAngleRad) * 0.1;
+                
+            } else {
+                laserX = newLaserX;
+                laserY = newLaserY;
+                currentLaserPath.push({ x: laserX, y: laserY }); 
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawCurrentShape(); 
+            drawLaserPath(); 
+
+            animationFrameId = requestAnimationFrame(animateLaser);
+        }
+
+        /**
+         * Helper function to find the intersection point of two line segments.
+         */
+        function getLineIntersection(x1, y1, x2, y2, x3, y3, x4, y4) {
+            const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+            if (den === 0) return null; 
+
+            const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+            const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / den;
+
+            const epsilon = 0.0001; 
+            if (t > epsilon && t <= 1 && u >= 0 && u <= 1) {
+                const intersectionX = x1 + t * (x2 - x1);
+                const intersectionY = y1 + t * (y2 - y1);
+                return { x: intersectionX, y: intersectionY };
+            }
+            return null;
+        }
+
+        // Event Listeners
+        angleInput.oninput = function() { 
+            updateLaserAngle('input');
+            if (!isSimulating) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawCurrentShape(); 
+                drawInitialPreview();
+            }
+        };
+
+        angleSlider.oninput = function() { 
+            updateLaserAngle('slider');
+            if (!isSimulating) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                drawCurrentShape(); 
+                drawInitialPreview();
+            }
+        };
+
+        shapeSelect.onchange = function() {
+            polygonNumSides = parseInt(this.value);
+            resetButton.click(); 
+            resizeCanvas(); 
+        };
+
+        startButton.onclick = function() {
+            if (!isSimulating) {
+                isSimulating = true;
+                ctx.clearRect(0, 0, canvas.width, canvas.height); 
+                initializeLaser(); 
+                updateLaserAngle('input'); 
+                animateLaser();
+            }
+        };
+
+        stopButton.onclick = function() {
+            if (isSimulating) {
+                isSimulating = false;
+                cancelAnimationFrame(animationFrameId);
+            }
+        };
+
+        resetButton.onclick = function() {
+            stopButton.click(); 
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            initializeLaser(); 
+            angleInput.value = 0; 
+            angleSlider.value = 0; 
+            updateLaserAngle('input'); 
+            drawCurrentShape(); 
+            drawInitialPreview(); 
+        };
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Initialize canvas and laser on first load
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        resizeCanvas(); 
+        updateLaserAngle('input'); 
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(err => {
+                        console.log('ServiceWorker registration failed: ', err);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
